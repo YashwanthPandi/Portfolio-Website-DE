@@ -264,6 +264,34 @@
   },
   "projects": [
     {
+      "slug": "crr-campus-map",
+      "title": "Sir C.R. Reddy College Campus Map",
+      "published": true,
+      "date": "2026-12-28",
+      "modified": "2026-12-28",
+      "tagline": "A free offline Windows app that lets a college build its own 3D campus map and find any room.",
+      "summary": "A free, offline Windows app and download site for my alma mater, Sir C.R. Reddy College of Engineering. It builds an accurate 3D campus map, keeps a searchable room directory, and makes event maps — replacing the college's outdated Google Maps listing with something the office can keep accurate itself.",
+      "description": "Sir C.R. Reddy College Campus Map — a free, offline Windows app for building a 3D campus map with a searchable room directory and event maps.",
+      "project_type": "Desktop app (Electron + Three.js) & static site",
+      "status": "Live",
+      "modules": [
+        "3D campus map",
+        "Room directory & search",
+        "Event maps",
+        "Auto-updating Windows app"
+      ],
+      "tags": [
+        "Electron",
+        "Three.js",
+        "Offline-first",
+        "GitHub Actions"
+      ],
+      "external_url": "https://crrmap.yashwanth.co.in",
+      "github_url": "https://github.com/YashwanthPandi/crr-college-map",
+      "categories": [],
+      "body": "![The campus drawn as a clean 3D map](/images/crr-campus.jpg)\n\nSir C.R. Reddy College of Engineering in Eluru is my alma mater. Its listing on Google Maps is out of date — several buildings are missing, the internal roads are wrong, and there is no room information at all — so visitors, parents, and new students struggle to find their way around. Rather than file corrections into a map the college doesn't control, I built a tool that lets the college make and own an accurate map itself, and I'm offering it to them for free.\n\n## What it is\n\nTwo things that work together:\n\n- A **free Windows application** the college can install and run offline.\n- A **download and information site** at [crrmap.yashwanth.co.in](https://crrmap.yashwanth.co.in) aimed at the college office.\n\n## What it does\n\n### A clean 3D campus map\nThe app draws the whole campus as an isometric 3D map — every building, road, footpath, and open ground in its correct place. The layout was retraced from recent satellite imagery to fix the errors in the public map. Buildings are numbered, so the map doubles as a wayfinding key.\n\n### A searchable room directory\n![Find any room by number or name](/images/crr-find-room.jpg)\n\nEach building can hold its own list of rooms, with numbers, names, and floors. Staff type them in, or paste an entire list straight from an Excel sheet. Anyone can then find a room by typing a number like \"204\" or a name like \"library\", and the app points to the building and floor. The room list can be printed or saved back to Excel.\n\n### Event maps\n![An event map showing only the places people need on the day](/images/crr-event-map.jpg)\n\nFor college day, convocation, symposiums, and admissions, staff mark the places people need — registration, stage, food, parking — and save a poster that shows only those. One campus, many purpose-built maps.\n\n## How it's built\n\n- **Desktop app:** Electron, with the map rendered in **Three.js** (instanced meshes, an orthographic isometric camera, and an HTML pin overlay). Everything runs locally, with no internet needed.\n- **Offline-first data:** maps and room lists are stored on the device as plain project files that staff can save, reopen, and share.\n- **Automatic updates:** the app checks a GitHub release channel on launch and updates itself, so the college always has the latest version without reinstalling.\n- **Release pipeline:** a GitHub Actions workflow builds the signed-structure Windows installer on a Windows runner, runs a smoke test, and publishes the installer, blockmap, and update manifest as a single GitHub Release.\n- **Download site:** a static page served through Cloudflare on a subdomain of this site, rewritten to speak to a college office rather than to developers.\n\n## Why it matters\n\nIt turns a fixed, incorrect public map into something the people who run the campus can keep accurate themselves — and it does it as free, offline software, so there's no cost, no login, and no dependence on a connection in a building with patchy signal.\n"
+    },
+    {
       "slug": "timber-dynamics-material-tracking-tool",
       "title": "Timber Dynamics & Material Tracking Tool",
       "published": true,
