@@ -44,6 +44,7 @@ export async function getSite(name) {
 
 /** Published posts or projects, newest first. */
 export async function list(kind) {
+  const seedItems = ((await seed())[kind] || []).filter((x) => x.published !== false);
   const conn = await getDb();
   if (conn) {
     try {
@@ -51,11 +52,15 @@ export async function list(kind) {
       // Sorted here rather than with orderBy, so no composite index is needed.
       const q = fs.query(fs.collection(db, kind), fs.where('published', '==', true));
       const snap = await withTimeout(fs.getDocs(q));
-      return snap.docs.map((d) => ({ slug: d.id, ...d.data() })).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const live = snap.docs.map((d) => ({ slug: d.id, ...d.data() }));
+      // Firestore is the source of truth; seed.json fills in entries not yet imported there,
+      // so content committed to the repo appears without a trip through /admin/.
+      const liveSlugs = new Set(live.map((x) => x.slug));
+      const merged = live.concat(seedItems.filter((x) => !liveSlugs.has(x.slug)));
+      return merged.sort((a, b) => String(b.date).localeCompare(String(a.date)));
     } catch (e) { console.warn(`${kind}: using seed data.`, e.message); }
   }
-  const items = ((await seed())[kind] || []).filter((x) => x.published !== false);
-  return items.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  return seedItems.sort((a, b) => String(b.date).localeCompare(String(a.date)));
 }
 
 export async function getEntry(kind, slug) {
@@ -64,7 +69,7 @@ export async function getEntry(kind, slug) {
     try {
       const snap = await withTimeout(conn.fs.getDoc(conn.fs.doc(conn.db, kind, slug)));
       if (snap.exists()) return { slug, ...snap.data() };
-      return null;
+      // Not in Firestore yet — fall back to a seed.json entry with this slug.
     } catch (e) { console.warn(`${kind}/${slug}: using seed data.`, e.message); }
   }
   return ((await seed())[kind] || []).find((x) => x.slug === slug && x.published !== false) || null;

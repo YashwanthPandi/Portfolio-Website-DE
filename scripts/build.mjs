@@ -121,7 +121,16 @@ for (const f of ['CNAME', 'robots.txt']) await cp(join(ROOT, f), join(OUT, f));
 await write('.nojekyll', '');
 
 const seed = JSON.parse(await read('data/seed.json'));
-const [posts, projects] = await Promise.all([published('posts', seed.posts), published('projects', seed.projects)]);
+// Firestore is the source of truth; seed entries not yet imported there are merged in,
+// so content committed to the repo gets its own page shell, sitemap entry, and feed item.
+function mergeSeed(result, seedArr) {
+  const slugs = new Set(result.items.map((i) => i.slug));
+  const extra = (seedArr || []).filter((e) => e.published !== false && e.slug && !slugs.has(e.slug));
+  return { items: result.items.concat(extra), source: result.source + (extra.length ? ` + ${extra.length} from seed` : '') };
+}
+const [postsRaw, projectsRaw] = await Promise.all([published('posts', seed.posts), published('projects', seed.projects)]);
+const posts = mergeSeed(postsRaw, seed.posts);
+const projects = mergeSeed(projectsRaw, seed.projects);
 console.log(`posts: ${posts.items.length} from ${posts.source}`);
 console.log(`projects: ${projects.items.length} from ${projects.source}`);
 
